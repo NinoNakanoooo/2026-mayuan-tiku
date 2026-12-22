@@ -653,7 +653,8 @@ select.input{height:37px;padding-right:8px;cursor:pointer;appearance:none;backgr
 .browse-item .bq{flex:1;font-size:13.5px;line-height:1.65}
 .browse-item .bo{margin-top:9px;padding-left:48px;display:grid;gap:4px}
 .browse-item .bo div{font-size:12.5px;color:var(--ink-2);line-height:1.6}
-.browse-item .bo div.c{color:var(--green);font-weight:500}
+.browse-item.revealed .bo div.c{color:var(--green);font-weight:500}
+.browse-item .ans-wrap{padding-left:48px}
 .browse-item .bf{margin-top:9px;padding-left:48px;display:flex;align-items:center;gap:8px}
 .pager{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;flex-wrap:wrap}
 .pager button{
@@ -764,6 +765,7 @@ select.input{height:37px;padding-right:8px;cursor:pointer;appearance:none;backgr
   .tab{flex:1;text-align:center}
   .ch-row .num{width:38px;flex:0 0 38px;font-size:12px}
   .browse-item .bo,.browse-item .bf{padding-left:0}
+  .browse-item .ans-wrap{padding-left:0}
   .browse-item .idx{width:30px;flex:0 0 30px}
   .set-row{gap:10px}
   .search-wrap{max-width:none}
@@ -1967,6 +1969,7 @@ function vResult() {
 
 /* ================= 错题 / 收藏 / 标记 ================= */
 var REVEAL = {};
+var REVEAL_BR = {};
 function filterIds(ids, st) {
   var kw = (st.s || '').trim().toLowerCase();
   return ids.filter(function (id) {
@@ -2135,19 +2138,24 @@ function browseBody() {
   var pageIds = ids.slice(start, start + BR.size);
   var list = pageIds.map(function (id) {
     var q = Q[id], n = id + 1;
-    return '<div class="browse-item"><div class="bh"><span class="idx">' + pad2(n) + '</span>' +
+    return '<div class="browse-item' + (REVEAL_BR[id] ? ' revealed' : '') + '"><div class="bh"><span class="idx">' + pad2(n) + '</span>' +
       '<span class="bq">' + hl(q.q, BR.s) + '</span>' +
+      '<button class="btn mini" data-act="fav-item" data-id="' + id + '">' + (S.fav[id] ? '已收藏' : '收藏') + '</button>' +
       '<button class="btn mini" data-act="note" data-id="' + id + '">笔记</button>' +
       '<button class="btn mini" data-act="redo-one" data-id="' + id + '">练习</button></div>' +
       '<div class="bo">' + q.o.map(function (t, i) {
         var L = 'ABCD'[i];
         return '<div class="' + (q.a.indexOf(L) >= 0 ? 'c' : '') + '">' + L + '. ' + hl(t, BR.s) + '</div>';
       }).join('') + '</div>' +
-      (q.e ? '<div class="q-exp"><div class="et">解析</div><div class="ec">' + esc(q.e) + '</div></div>' : '') +
       noteLine(id) +
+      '<div class="ans-wrap' + (REVEAL_BR[id] ? ' open' : '') + '">' +
+        '<div style="font-size:11.5px;color:var(--muted)">正确答案：<b style="color:var(--green)">' + q.a.split('').join(' ') + '</b></div>' +
+        (q.e ? '<div class="q-exp"><div class="et">解析</div><div class="ec">' + esc(q.e) + '</div></div>' : '') +
+      '</div>' +
       '<div class="bf"><span class="chip">' + esc(chLabel(q.c)) + '</span>' +
       '<span class="chip ' + (q.t === 'multi' ? 'blue' : 'gold') + '">' + typeLabel(q.t) + '</span>' +
-      '<span class="chip green">答案 ' + q.a + '</span>' + masteryChip(id) + '</div></div>';
+      '<button class="btn mini" data-act="reveal" data-id="' + id + '">' + (REVEAL_BR[id] ? '隐藏答案' : '看答案') + '</button>' +
+      '<span class="spacer"></span>' + masteryChip(id) + '</div></div>';
   }).join('');
   var pager = '';
   if (pages > 1) {
@@ -2165,7 +2173,11 @@ function browseBody() {
     btns.push('<button data-act="br-page" data-p="' + (BR.page + 1) + '"' + (BR.page === pages ? ' disabled' : '') + '>' + icon('arrowR', 13) + '</button>');
     pager = '<div class="pager">' + btns.join('') + '</div>';
   }
-  return '<div class="row" style="margin-bottom:10px"><span class="muted" style="font-size:12px">共 <b>' + ids.length + '</b> 题 · 第 ' + BR.page + ' / ' + pages + ' 页</span></div>' +
+  var allOn = ids.length > 0 && ids.every(function (x) { return !!REVEAL_BR[x]; });
+  return '<div class="row" style="margin-bottom:10px"><span class="muted" style="font-size:12px">共 <b>' + ids.length + '</b> 题 · 第 ' + BR.page + ' / ' + pages + ' 页</span>' +
+    '<span class="spacer"></span>' +
+    (ids.length ? '<button class="btn ghost sm" data-act="reveal-all">' + (allOn ? '隐藏全部答案' : '显示全部答案') + '</button>' : '') +
+    '</div>' +
     (pageIds.length ? list : '<div class="empty"><b>没有找到匹配的题目</b><p>试试更换关键词或筛选条件</p></div>') + pager;
 }
 function vBrowse() {
@@ -2445,12 +2457,21 @@ document.addEventListener('click', function (e) {
       openNote(id != null ? id : (SESS ? SESS.ids[SESS.idx] : null));
       break;
     case 'reveal':
-      var rItem = el.closest('.q-item');
+      var rItem = el.closest('.q-item, .browse-item');
+      var rBr = rItem && rItem.classList.contains('browse-item');
+      var rMap = rBr ? REVEAL_BR : REVEAL;
       var rWrap = rItem ? rItem.querySelector('.ans-wrap') : null;
-      REVEAL[id] = !REVEAL[id];
-      if (rWrap) rWrap.classList.toggle('open', REVEAL[id]);
-      if (rItem) rItem.classList.toggle('revealed', REVEAL[id]);
-      el.textContent = REVEAL[id] ? '隐藏答案' : '看答案';
+      rMap[id] = !rMap[id];
+      if (rWrap) rWrap.classList.toggle('open', rMap[id]);
+      if (rItem) rItem.classList.toggle('revealed', rMap[id]);
+      el.textContent = rMap[id] ? '隐藏答案' : '看答案';
+      break;
+    case 'reveal-all':
+      var brIds = browseFiltered();
+      var brAll = brIds.length > 0 && brIds.every(function (x) { return !!REVEAL_BR[x]; });
+      brIds.forEach(function (x) { REVEAL_BR[x] = !brAll; });
+      render();
+      toast(brAll ? '已隐藏全部答案' : '已显示全部答案');
       break;
     case 'note-save':
       var ta = document.getElementById('noteText');
