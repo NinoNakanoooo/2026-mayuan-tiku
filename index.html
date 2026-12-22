@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#9e2b25">
+<title>2026 马原题库 · 马克思主义基本原理智能刷题</title>
+<meta name="description" content="马克思主义基本原理期末复习题库：829 道单选/多选题，支持章节练习、模拟考试、错题本、收藏夹、学习统计，纯前端离线可用。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%239e2b25'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23fff' font-family='serif'%3E%E9%A9%AC%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4efe4; --bg-soft:#efe8da; --card:#fffdf8; --card-2:#faf5eb;
+  --ink:#241f1a; --ink-2:#584f45; --muted:#8b8072;
+  --line:#e6dbc9; --line-2:#d7c9b2;
+  --red:#9e2b25; --red-2:#b8402f; --red-soft:#f7e8e4;
+  --gold:#a9823f; --gold-soft:#f4ead4;
+  --green:#3c7752; --green-soft:#e6f0e7;
+  --blue:#3d5a80; --blue-soft:#e8eef5;
+  --shadow:0 1px 2px rgba(71,49,27,.05),0 10px 30px -18px rgba(71,49,27,.28);
+  --shadow-lg:0 24px 60px -30px rgba(50,32,16,.45);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,Georgia,serif;
+  --sans:"Inter","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141210; --bg-soft:#1a1714; --card:#1e1a16; --card-2:#241f1a;
+    --ink:#efe7da; --ink-2:#c3b7a6; --muted:#95897a;
+    --line:#332c25; --line-2:#443a30;
+    --red:#d76a5c; --red-2:#e08374; --red-soft:#33211e;
+    --gold:#d0a961; --gold-soft:#2e2619;
+    --green:#6fb98a; --green-soft:#1e2c23;
+    --blue:#8fb0d6; --blue-soft:#1c2430;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 14px 34px -20px rgba(0,0,0,.8);
+    --shadow-lg:0 30px 70px -30px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans); background:var(--bg); color:var(--ink);
+  font-size:15px; line-height:1.65; min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(1100px 520px at 88% -8%, rgba(158,43,37,.09), transparent 62%),
+    radial-gradient(900px 480px at -8% 108%, rgba(169,130,63,.10), transparent 60%);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:700;letter-spacing:.01em}
+p{margin:0}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:52px 20px 44px}
+
+/* ---------- 头部 ---------- */
+.hero{text-align:center;margin-bottom:34px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;letter-spacing:.14em;color:var(--red);
+  background:var(--red-soft);border:1px solid rgba(158,43,37,.18);
+  padding:5px 14px;border-radius:999px;margin-bottom:18px;
+}
+.hero-badge i{width:6px;height:6px;border-radius:50%;background:var(--red);display:inline-block}
+.hero h1{font-size:clamp(30px,5.6vw,46px);line-height:1.22}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero-sub{margin-top:12px;color:var(--ink-2);font-size:15.5px}
+.hero-stats{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;
+  margin-top:20px;color:var(--muted);font-size:13.5px;
+}
+.hero-stats b{
+  display:block;font-family:var(--serif);font-size:24px;line-height:1.2;color:var(--ink);
+}
+.stat{min-width:76px}
+.stat.red b{color:var(--red)}
+.stat.gold b{color:var(--gold)}
+.stat.green b{color:var(--green)}
+
+/* ---------- 入口卡片 ---------- */
+.entries{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.entry{
+  position:relative;display:flex;flex-direction:column;gap:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:22px 22px 20px;box-shadow:var(--shadow);
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  overflow:hidden;
+}
+.entry::after{
+  content:"";position:absolute;right:-46px;top:-46px;width:140px;height:140px;border-radius:50%;
+  background:var(--red-soft);opacity:.75;pointer-events:none;
+}
+.entry.mobile::after{background:var(--blue-soft)}
+.entry:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--line-2)}
+.entry-icon{
+  position:relative;z-index:1;width:42px;height:42px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--red);color:#fff;
+}
+.entry.mobile .entry-icon{background:var(--blue)}
+.entry-icon svg{width:22px;height:22px}
+.entry h2{position:relative;z-index:1;font-size:20px}
+.entry-desc{position:relative;z-index:1;color:var(--ink-2);font-size:13.5px;min-height:42px}
+.entry-tags{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px}
+.entry-tags span{
+  font-size:12px;color:var(--muted);background:var(--card-2);
+  border:1px solid var(--line);border-radius:999px;padding:2px 10px;
+}
+.entry-go{
+  position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;
+  margin-top:2px;font-size:14px;font-weight:600;color:var(--red);
+}
+.entry.mobile .entry-go{color:var(--blue)}
+.entry-go svg{width:15px;height:15px;transition:transform .18s ease}
+.entry:hover .entry-go svg{transform:translateX(3px)}
+
+/* ---------- 功能标签 ---------- */
+.section-title{
+  display:flex;align-items:center;gap:10px;
+  font-size:15px;color:var(--ink-2);margin:0 0 12px 2px;font-family:var(--sans);font-weight:600;
+}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.features{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px;
+}
+.feat{
+  display:flex;align-items:center;gap:9px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;font-size:13.5px;color:var(--ink-2);
+}
+.feat i{width:8px;height:8px;border-radius:50%;flex:none}
+.feat:nth-child(4n+1) i{background:var(--red)}
+.feat:nth-child(4n+2) i{background:var(--gold)}
+.feat:nth-child(4n+3) i{background:var(--green)}
+.feat:nth-child(4n+4) i{background:var(--blue)}
+
+/* ---------- 章节分布 ---------- */
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:20px 22px 14px;box-shadow:var(--shadow);margin-bottom:28px;
+}
+.chs{list-style:none;margin:0;padding:0}
+.chs li{
+  display:grid;grid-template-columns:190px 1fr 44px;align-items:center;gap:12px;
+  padding:7px 0;font-size:13.5px;
+}
+.ch-name{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-name b{color:var(--ink);font-weight:600;margin-right:4px}
+.bar{height:8px;border-radius:999px;background:var(--bg-soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--red),var(--red-2))}
+.chs li:nth-child(2n) .bar i{background:linear-gradient(90deg,var(--gold),#c9a45c)}
+.ch-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+
+/* ---------- 提示 & 页脚 ---------- */
+.tip{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--gold-soft);border:1px solid rgba(169,130,63,.25);
+  border-radius:14px;padding:12px 16px;font-size:13.5px;color:var(--ink-2);margin-bottom:28px;
+}
+.tip svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--gold)}
+footer{
+  text-align:center;color:var(--muted);font-size:12.5px;line-height:2;
+  border-top:1px solid var(--line);padding-top:18px;
+}
+footer a{color:var(--red);border-bottom:1px dotted rgba(158,43,37,.4)}
+footer a:hover{border-bottom-style:solid}
+
+@media (max-width:720px){
+  .wrap{padding:34px 16px 30px}
+  .entries{grid-template-columns:1fr}
+  .features{grid-template-columns:1fr 1fr}
+  .chs li{grid-template-columns:1fr 70px;gap:4px 10px}
+  .chs li .ch-name{grid-column:1/-1}
+  .chs li .ch-num{grid-column:2}
+  .hero-stats{gap:8px 20px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="hero-badge"><i></i>马克思主义基本原理 · 期末复习</div>
+    <h1>2026 <em>马原</em>题库</h1>
+    <p class="hero-sub">纯前端 · 单文件 · 离线可用 —— 把 829 道复习题装进浏览器里</p>
+    <div class="hero-stats">
+      <div class="stat red"><b>829</b>题库总量</div>
+      <div class="stat gold"><b>610</b>单选题</div>
+      <div class="stat green"><b>219</b>多选题</div>
+      <div class="stat"><b>8</b>个部分</div>
+    </div>
+  </header>
+
+  <section class="entries" aria-label="选择版本">
+    <a class="entry" href="./2026%E9%A9%AC%E5%8E%9F%E9%A2%98%E5%BA%93.html">
+      <span class="entry-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </span>
+      <h2>电脑版</h2>
+      <p class="entry-desc">完整功能与快捷键支持，大屏阅读解析更舒服，推荐在 Edge / Chrome 桌面端使用。</p>
+      <div class="entry-tags"><span>快捷键 / 搜索</span><span>A–D 答题</span><span>模拟考试</span><span>深色模式</span></div>
+      <span class="entry-go">进入电脑版
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+    <a class="entry mobile" href="./2026%E9%A9%AC%E5%8E%9F%E9%A2%98%E5%BA%93-%E6%89%8B%E6%9C%BA%E7%89%88.html">
+      <span class="entry-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+      </span>
+      <h2>手机版</h2>
+      <p class="entry-desc">为触屏优化：底部标签栏、抽屉式答题卡、大号文字，单手也能顺畅刷题。</p>
+      <div class="entry-tags"><span>触屏适配</span><span>底部标签栏</span><span>错题本</span><span>收藏夹</span></div>
+      <span class="entry-go">进入手机版
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+  </section>
+
+  <h3 class="section-title">功能亮点</h3>
+  <section class="features" aria-label="功能列表">
+    <div class="feat"><i></i>章节练习</div>
+    <div class="feat"><i></i>模拟考试</div>
+    <div class="feat"><i></i>背题模式</div>
+    <div class="feat"><i></i>每日一练</div>
+    <div class="feat"><i></i>错题本</div>
+    <div class="feat"><i></i>收藏夹</div>
+    <div class="feat"><i></i>学习统计</div>
+    <div class="feat"><i></i>题库搜索</div>
+    <div class="feat"><i></i>题目笔记</div>
+    <div class="feat"><i></i>答题卡</div>
+    <div class="feat"><i></i>导入 / 导出</div>
+    <div class="feat"><i></i>深色主题</div>
+  </section>
+
+  <h3 class="section-title">章节题量分布</h3>
+  <section class="panel" aria-label="章节分布">
+    <ul class="chs">
+      <li><span class="ch-name"><b>导论</b></span><span class="bar"><i style="width:19.6%"></i></span><span class="ch-num">48</span></li>
+      <li><span class="ch-name"><b>第一章</b>世界的物质性及发展规律</span><span class="bar"><i style="width:100%"></i></span><span class="ch-num">245</span></li>
+      <li><span class="ch-name"><b>第二章</b>实践与认识及其发展规律</span><span class="bar"><i style="width:46.1%"></i></span><span class="ch-num">113</span></li>
+      <li><span class="ch-name"><b>第三章</b>人类社会及其发展规律</span><span class="bar"><i style="width:38.4%"></i></span><span class="ch-num">94</span></li>
+      <li><span class="ch-name"><b>第四章</b>资本主义的本质及规律</span><span class="bar"><i style="width:49.0%"></i></span><span class="ch-num">120</span></li>
+      <li><span class="ch-name"><b>第五章</b>资本主义的发展及其趋势</span><span class="bar"><i style="width:42.9%"></i></span><span class="ch-num">105</span></li>
+      <li><span class="ch-name"><b>第六章</b>社会主义的发展及其规律</span><span class="bar"><i style="width:29.8%"></i></span><span class="ch-num">73</span></li>
+      <li><span class="ch-name"><b>第七章</b>共产主义崇高理想及其最终实现</span><span class="bar"><i style="width:12.7%"></i></span><span class="ch-num">31</span></li>
+    </ul>
+  </section>
+
+  <div class="tip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 8v5M12 16.5v.01"/></svg>
+    <span>学习记录（错题、收藏、笔记、统计）只保存在当前浏览器的本地存储中，不会上传到任何服务器。换设备或清理浏览器前，记得在页面里使用「导出」备份数据。</span>
+  </div>
+
+  <footer>
+    <div>2026 马原题库 · 原题库作者：lee · 仅供学习复习参考，请以教材与任课教师为准</div>
+    <div>源码仓库：<a href="https://github.com/NinoNakanoooo/2026-mayuan-tiku" target="_blank" rel="noopener">github.com/NinoNakanoooo/2026-mayuan-tiku</a></div>
+  </footer>
+
+</main>
+</body>
+</html>
