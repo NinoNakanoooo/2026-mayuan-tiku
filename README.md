@@ -79,5 +79,6 @@
 
 ## 声明
 
+- 作者：lee（GitHub：[@NinoNakanoooo](https://github.com/NinoNakanoooo)）
 - 题目与解析整理自课程复习资料，仅供学习复习参考；如与教材、老师给出的答案不一致，请以教材和任课教师为准
 - 本仓库仅用于学习交流，请勿用于商业用途
