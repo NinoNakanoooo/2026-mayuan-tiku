@@ -1584,7 +1584,7 @@ function vSession() {
         '<button class="mini ' + (noteOf(id) ? 'on' : '') + '" data-act="note" data-id="' + id + '">' + icon('file', 15) + '</button></div>' +
       '<p class="stem">' + esc(q.q) + '</p>' +
       '<div>' + opts + '</div>' + fb + expHTML + noteHTML(id) +
-      '<div class="hintline">' + (SESS.mode === 'recite' ? '背题模式 · 左右滑动切题' : '左右滑动切题 · 右上角可打开答题卡') + '</div>' +
+      '<div class="hintline">' + (SESS.mode === 'recite' ? '背题模式 · 左右滑动切题' : (checked && SESS.idx < SESS.ids.length - 1 ? '单击题目区域进入下一题 · 左右滑动也可切题' : '左右滑动切题 · 右上角可打开答题卡')) + '</div>' +
     '</div>' +
     '<div class="qfoot">' + foot + '</div>' +
   '</div>';
@@ -1626,7 +1626,7 @@ function vResult() {
     return '<details class="ritem"><summary><span class="no">' + pad2(i + 1) + '</span><span class="tx">' + esc(q.q) + '</span>' +
       '<span class="' + (ok ? 'tag-ok' : 'tag-no') + '">' + (ok ? '对' : (sel.length ? '错' : '未答')) + '</span>' +
       '<span class="muted">' + icon('chevR', 13) + '</span></summary>' +
-      '<div class="body">' + opts + '<div class="rans"><span>你选 <b>' + (sel.join('') || '—') + '</b></span><span>答案 <b style="color:var(--green)">' + q.a + '</b></span></div>' +
+      '<div class="body">' + opts + '<div class="rans"><span>你选 <b>' + (sel.slice().sort().join('') || '—') + '</b></span><span>答案 <b style="color:var(--green)">' + q.a + '</b></span></div>' +
       (q.e ? '<div class="exp"><div class="et">解析</div><div class="ec">' + esc(q.e) + '</div></div>' : '') +
       '</div></details>';
   }).join('');
@@ -1931,6 +1931,16 @@ document.addEventListener('click', function (e) {
     e.stopPropagation();
   }
 }, true);
+document.addEventListener('click', function (e) {
+  if (route() !== 'session' || !SESS) return;
+  if (blockClick) return;
+  if (e.target.closest('[data-act]')) return;
+  if (e.target.closest('.sheet,.modal,.qfoot,.shd,.note-box,.note-line')) return;
+  var cid = SESS.ids[SESS.idx];
+  if (!SESS.checked[cid] || SESS.mode === 'recite') return;
+  if (SESS.idx >= SESS.ids.length - 1) return;
+  nextQ();
+});
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') { closeSheet(); closeModal(); return; }
   if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;

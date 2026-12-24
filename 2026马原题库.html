@@ -1930,7 +1930,7 @@ function vResult() {
       '<span class="' + (ok ? 'badge-ok' : 'badge-no') + '">' + (ok ? '答对' : (sel.length ? '答错' : '未答')) + '</span>' +
       '<span style="color:var(--muted)">' + icon('chevronR', 14) + '</span>' +
       '</summary><div class="body">' + opts +
-      '<div class="res-ans"><span>你的答案 <b>' + (sel.join('') || '—') + '</b></span>' +
+      '<div class="res-ans"><span>你的答案 <b>' + (sel.slice().sort().join('') || '—') + '</b></span>' +
       '<span>正确答案 <b style="color:var(--green)">' + q.a + '</b></span></div>' +
       (q.e ? '<div class="q-exp"><div class="et">解析</div><div class="ec">' + esc(q.e) + '</div></div>' : '') +
       noteHTML(id) +
