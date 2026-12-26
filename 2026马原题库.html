@@ -322,6 +322,20 @@ kbd{
 .pickable.on{background:var(--red-soft);border-color:var(--red);color:var(--red);font-weight:600}
 .pickable small{color:var(--muted);font-weight:400;margin-left:4px;font-size:11px}
 .pickable.on small{color:inherit;opacity:.7}
+.field-hint{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+.qty-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.qty-k{width:56px;flex:0 0 56px;font-size:13.5px;color:var(--ink);font-weight:600}
+.qty-btn{width:32px;height:32px;flex:0 0 32px;border:1px solid var(--line);background:var(--card-2);border-radius:8px;font-size:16px;color:var(--ink-2);cursor:pointer;line-height:1;transition:.14s}
+.qty-btn:hover{border-color:var(--line-2);color:var(--ink)}
+.qty-in{width:76px;height:32px;text-align:center;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px;color:var(--ink);font-weight:600;
+  -moz-appearance:textfield}
+.qty-in::-webkit-outer-spin-button,.qty-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qty-in:focus{outline:none;border-color:var(--red)}
+.qty-u{font-size:12.5px;color:var(--muted)}
+.qty-p{font-size:11.5px;color:var(--muted-2);margin-left:2px}
+.qty-total{font-size:12.5px;color:var(--muted);margin-top:2px}
+.qty-total b{color:var(--red);font-size:14px}
+.qty-warn{margin-left:10px;color:var(--gold)}
 .chips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
 .chip-pick{
   display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;
@@ -902,6 +916,21 @@ function fmtDur(sec) {
   return m + '分' + pad2(s) + '秒';
 }
 function pickStr(id) { return (SESS.picks[id] || []).slice().sort().join(''); }
+/* 选项乱序：按显示顺序换算答案字母与选项文本 */
+function omapAns(id, m) {
+  if (!m) return Q[id].a;
+  var set = {};
+  Q[id].a.split('').forEach(function (L) { set['ABCD'.indexOf(L)] = 1; });
+  var out = '';
+  for (var i = 0; i < m.length; i++) if (set[m[i]]) out += 'ABCD'[i];
+  return out;
+}
+function omapOpts(id, m) {
+  if (!m) return Q[id].o;
+  return m.map(function (oi) { return Q[id].o[oi]; });
+}
+function viewAns(id) { return omapAns(id, SESS && SESS.omap ? SESS.omap[id] : null); }
+function viewOpts(id) { return omapOpts(id, SESS && SESS.omap ? SESS.omap[id] : null); }
 function hashStr(s) {
   var h = 2166136261;
   for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -1008,7 +1037,7 @@ function cloneObj(o) { return JSON.parse(JSON.stringify(o || {})); }
 
 var SESS = null, RESULT = null, timerId = null, lastSessIdx = -1, mountedSessionKey = '', paintedIdx = -1;
 var SETUP = { chs: [], type: 'all', order: 'seq', count: 20, recite: false };
-var EXAM = { chs: [], type: 'mix', count: 50, minutes: 45 };
+var EXAM = { chs: [], single: 30, multi: 10, shuffle: true, minutes: 45 };
 var WB = { tab: 'wrong', ch: 'all', type: 'all', s: '', sort: 'recent' };
 var FA = { ch: 'all', type: 'all', s: '' };
 var BR = { ch: 'all', type: 'all', s: '', mastery: 'all', page: 1, size: 20 };
@@ -1364,12 +1393,23 @@ function vChapters() {
 }
 
 /* ================= 模拟考试 ================= */
+function examAvail() {
+  var chs = EXAM.chs.length ? EXAM.chs : CH.map(function (_, i) { return i; });
+  var s = 0, m = 0;
+  chs.forEach(function (c) {
+    BY_CH[c].forEach(function (id) { if (Q[id].t === 'multi') m++; else s++; });
+  });
+  return { single: s, multi: m };
+}
 function examPool() {
   var chs = EXAM.chs.length ? EXAM.chs : CH.map(function (_, i) { return i; });
-  var pool = [];
-  chs.forEach(function (c) { pool = pool.concat(BY_CH[c]); });
-  if (EXAM.type !== 'mix') pool = pool.filter(function (id) { return Q[id].t === EXAM.type; });
-  return shuffle(pool).slice(0, Math.min(EXAM.count, pool.length));
+  var sPool = [], mPool = [];
+  chs.forEach(function (c) {
+    BY_CH[c].forEach(function (id) { (Q[id].t === 'multi' ? mPool : sPool).push(id); });
+  });
+  var s = shuffle(sPool).slice(0, Math.min(EXAM.single, sPool.length));
+  var m = shuffle(mPool).slice(0, Math.min(EXAM.multi, mPool.length));
+  return shuffle(s.concat(m));
 }
 function vExam() {
   function pickable(cur, val, label, act) {
@@ -1381,20 +1421,33 @@ function vExam() {
       '<span class="t"><b>' + esc(c.key) + '</b><span>' + esc(c.name || '马克思主义总论') + '</span></span></button>';
   }).join('');
   var poolSize = examPool().length;
+  var avail = examAvail();
+  var sn = Math.min(EXAM.single, avail.single), mn = Math.min(EXAM.multi, avail.multi);
+  function qtyRow(k, label, val, max) {
+    return '<div class="qty-row"><span class="qty-k">' + label + '</span>' +
+      '<button class="qty-btn" data-act="ex-step" data-k="' + k + '" data-v="-1" aria-label="减少">−</button>' +
+      '<input class="qty-in" type="number" inputmode="numeric" min="0" max="' + max + '" data-ex="' + k + '" value="' + val + '">' +
+      '<button class="qty-btn" data-act="ex-step" data-k="' + k + '" data-v="1" aria-label="增加">+</button>' +
+      '<span class="qty-u">道</span><span class="qty-p">可选 ' + max + ' 道</span></div>';
+  }
 
   return '<div class="panel">' +
     '<div class="field"><label>考试范围（不选则全题库）</label><div class="chips-grid">' + chHTML + '</div></div>' +
-    '<div class="field"><label>题型</label><div class="opts-line">' +
-      pickable(EXAM.type, 'mix', '综合（单选 + 多选）', 'ex-type') + pickable(EXAM.type, 'single', '仅单选题', 'ex-type') + pickable(EXAM.type, 'multi', '仅多选题', 'ex-type') +
-    '</div></div>' +
-    '<div class="field"><label>题量</label><div class="opts-line">' +
-      pickable(EXAM.count, 20, '20 题', 'ex-count') + pickable(EXAM.count, 50, '50 题', 'ex-count') + pickable(EXAM.count, 100, '100 题', 'ex-count') +
-    '</div></div>' +
+    '<div class="field"><label>题量配置（可自定义）</label>' +
+      qtyRow('single', '单选题', EXAM.single, avail.single) +
+      qtyRow('multi', '多选题', EXAM.multi, avail.multi) +
+      '<div class="qty-total">合计 <b>' + (sn + mn) + '</b> 题' +
+        ((EXAM.single > avail.single || EXAM.multi > avail.multi) ? '<span class="qty-warn">题库数量不足，按可用题量抽取</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="field"><label>选项乱序</label><div class="opts-line">' +
+      '<button class="pickable' + (EXAM.shuffle ? ' on' : '') + '" data-act="ex-shuffle">' + icon('refresh', 14) + (EXAM.shuffle ? '已开启 · 随机打乱 A/B/C/D 顺序' : '已关闭 · 按题库原顺序') + '</button>' +
+    '</div><div class="field-hint">开启后每道题的选项顺序随机打乱，答案字母同步换算；成绩解析按打乱后的顺序展示。</div></div>' +
     '<div class="field"><label>考试时长</label><div class="opts-line">' +
       pickable(EXAM.minutes, 20, '20 分钟', 'ex-min') + pickable(EXAM.minutes, 45, '45 分钟', 'ex-min') + pickable(EXAM.minutes, 60, '60 分钟', 'ex-min') + pickable(EXAM.minutes, 90, '90 分钟', 'ex-min') +
     '</div></div>' +
     '<div class="setup-foot">' +
-      '<div class="hint">本次抽题 <b>' + poolSize + '</b> 题 · 限时 <b>' + EXAM.minutes + '</b> 分钟 · 交卷后自动评分</div>' +
+      '<div class="hint">本次抽题 <b>' + poolSize + '</b> 题（单选 ' + sn + ' · 多选 ' + mn + '） · 限时 <b>' + EXAM.minutes + '</b> 分钟 · 交卷后自动评分</div>' +
       '<span class="spacer"></span>' +
       '<button class="btn primary lg" data-act="start-exam">' + icon('file', 16) + '开始考试</button>' +
     '</div>' +
@@ -1460,9 +1513,21 @@ function vDaily() {
 
 /* ================= 会话 ================= */
 function startSession(cfg) {
+  var omap = null;
+  if (cfg.shuffleOpts) {
+    omap = {};
+    cfg.ids.forEach(function (id) {
+      var n = Q[id].o.length;
+      var arr = [];
+      for (var i = 0; i < n; i++) arr.push(i);
+      arr = shuffle(arr);
+      if (n > 1 && arr.every(function (x, i) { return x === i; })) arr.push(arr.shift());
+      omap[id] = arr;
+    });
+  }
   SESS = {
     mode: cfg.mode, title: cfg.title, ids: cfg.ids.slice(), idx: 0,
-    picks: {}, checked: {}, flags: {}, results: {},
+    picks: {}, checked: {}, flags: {}, results: {}, omap: omap,
     start: Date.now(), limit: cfg.limit || 0, remain: cfg.limit || 0,
     instant: cfg.instant !== false, submitted: false, key: cfg.key || ''
   };
@@ -1537,7 +1602,7 @@ function checkNow() {
   if (!SESS.picks[id] || !SESS.picks[id].length) return;
   if (SESS.checked[id]) return;
   SESS.checked[id] = true;
-  var ok = pickStr(id) === Q[id].a;
+  var ok = pickStr(id) === viewAns(id);
   SESS.results[id] = ok;
   recordAnswer(id, ok);
   render();
@@ -1591,7 +1656,7 @@ function doSubmit(auto) {
   clearInterval(timerId); timerId = null;
   var ids = SESS.ids, right = 0, answered = 0;
   ids.forEach(function (id) {
-    var ok = pickStr(id) === Q[id].a;
+    var ok = pickStr(id) === viewAns(id);
     SESS.results[id] = ok;
     if (ok) right++;
     if ((SESS.picks[id] || []).length) answered++;
@@ -1607,6 +1672,7 @@ function doSubmit(auto) {
     S.exams.unshift({
       id: 'e' + Date.now(), date: Date.now(), title: SESS.title, total: total,
       right: right, dur: dur, ids: ids.slice(), picks: JSON.parse(JSON.stringify(SESS.picks)),
+      omap: SESS.omap ? JSON.parse(JSON.stringify(SESS.omap)) : null,
       score: score, auto: !!auto
     });
     if (S.exams.length > 40) S.exams.length = 40;
@@ -1634,6 +1700,7 @@ function doSubmit(auto) {
     mode: SESS.mode, title: SESS.title, ids: ids.slice(),
     picks: JSON.parse(JSON.stringify(SESS.picks)),
     results: SESS.results, right: right, total: total,
+    omap: SESS.omap ? JSON.parse(JSON.stringify(SESS.omap)) : null,
     answered: answered, dur: dur, score: score, date: Date.now(), auto: !!auto
   };
   SESS = null;
@@ -1685,21 +1752,22 @@ function sessionBits() {
   var recite = SESS.mode === 'recite';
   var exam = SESS.mode === 'exam';
   var multi = q.t === 'multi';
+  var ans = viewAns(id), vopts = viewOpts(id);
 
-  var optsHTML = q.o.map(function (text, i) {
+  var optsHTML = vopts.map(function (text, i) {
     var letter = 'ABCD'[i];
     var act = (checked || recite) ? '' : ' data-act="pick" data-k="' + letter + '"';
-    return '<button class="' + optClass(i, sel, checked, recite, q) + '"' + act + '>' +
+    return '<button class="' + optClass(i, sel, checked, recite, ans) + '"' + act + '>' +
       '<span class="badge">' + letter + '</span><span class="ot">' + esc(text) + '</span></button>';
   }).join('');
 
   var fb = '';
   if (recite) {
-    fb = '<div class="q-feedback info">' + icon('book', 16) + '<div>正确答案：<b>' + q.a.split('').join(' ') + '</b>　·　背题模式不记录成绩，理解为主。</div></div>';
+    fb = '<div class="q-feedback info">' + icon('book', 16) + '<div>正确答案：<b>' + ans.split('').join(' ') + '</b>　·　背题模式不记录成绩，理解为主。</div></div>';
   } else if (checked) {
     var ok = SESS.results[id];
     fb = '<div class="q-feedback ' + (ok ? 'ok' : 'bad') + '">' + icon(ok ? 'check' : 'x', 16) +
-      '<div>' + (ok ? '回答正确' : '回答错误') + '　标准答案：<b>' + q.a.split('').join(' ') + '</b>' +
+      '<div>' + (ok ? '回答正确' : '回答错误') + '　标准答案：<b>' + ans.split('').join(' ') + '</b>' +
       '　你的选择：<b>' + (pickStr(id).split('').join(' ') || '未选') + '</b></div></div>';
   } else if (multi) {
     fb = '<div class="q-feedback info">' + icon('alert', 15) + '<div>多选题：请选出全部正确选项' + (exam ? '，交卷前可随时修改。' : '，选好后点击「确定答案」。') + '</div></div>';
@@ -1722,12 +1790,12 @@ function sessionBits() {
 
   return {
     id: id, q: q, sel: sel, checked: checked, recite: recite, exam: exam, multi: multi,
-    optsHTML: optsHTML, fb: fb, expHTML: expHTML, hintText: hintText,
+    optsHTML: optsHTML, fb: fb, expHTML: expHTML, hintText: hintText, ans: ans,
     showConfirm: showConfirm, doneN: doneN, flaggedN: flaggedN
   };
 }
-function optClass(i, sel, checked, recite, q) {
-  var letter = 'ABCD'[i], correct = q.a.indexOf(letter) >= 0, isSel = sel.indexOf(letter) >= 0;
+function optClass(i, sel, checked, recite, ans) {
+  var letter = 'ABCD'[i], correct = ans.indexOf(letter) >= 0, isSel = sel.indexOf(letter) >= 0;
   var cls = 'opt';
   if (isSel) cls += ' sel';
   if (checked) {
@@ -1873,13 +1941,14 @@ function paintCard(B) {
   var noteBtn = qc.querySelector('[data-act="note"]');
   if (noteBtn) { noteBtn.classList.toggle('on', !!noteOf(B.id)); noteBtn.dataset.id = B.id; }
   var opts = qc.querySelectorAll('.opt');
+  var vopts = viewOpts(B.id);
   for (var i = 0; i < opts.length; i++) {
     var b = opts[i];
-    b.className = optClass(i, B.sel, B.checked, B.recite, q);
+    b.className = optClass(i, B.sel, B.checked, B.recite, B.ans);
     if (B.checked || B.recite) b.removeAttribute('data-act');
     else { b.setAttribute('data-act', 'pick'); b.setAttribute('data-k', 'ABCD'[i]); }
     var ot = b.querySelector('.ot');
-    if (ot) ot.textContent = q.o[i];
+    if (ot) ot.textContent = vopts[i];
   }
   var fb = document.getElementById('qfb');
   if (fb) fb.innerHTML = B.fb + B.expHTML + noteHTML(B.id) + confirmHTML(B);
@@ -1918,9 +1987,11 @@ function vResult() {
   var list = R.ids.map(function (id, idx) {
     var q = Q[id], ok = R.results[id];
     var sel = R.picks[id] || [];
-    var opts = q.o.map(function (t, i) {
+    var rm = (R.omap && R.omap[id]) || null;
+    var vAns = omapAns(id, rm), vOpts = omapOpts(id, rm);
+    var opts = vOpts.map(function (t, i) {
       var L = 'ABCD'[i], c = '';
-      if (q.a.indexOf(L) >= 0) c = 'c';
+      if (vAns.indexOf(L) >= 0) c = 'c';
       else if (sel.indexOf(L) >= 0) c = 'w';
       return '<div class="res-opt ' + c + '"><span class="l">' + L + '</span><span>' + esc(t) + '</span></div>';
     }).join('');
@@ -1931,7 +2002,7 @@ function vResult() {
       '<span style="color:var(--muted)">' + icon('chevronR', 14) + '</span>' +
       '</summary><div class="body">' + opts +
       '<div class="res-ans"><span>你的答案 <b>' + (sel.slice().sort().join('') || '—') + '</b></span>' +
-      '<span>正确答案 <b style="color:var(--green)">' + q.a + '</b></span></div>' +
+      '<span>正确答案 <b style="color:var(--green)">' + vAns + '</b></span></div>' +
       (q.e ? '<div class="q-exp"><div class="et">解析</div><div class="ec">' + esc(q.e) + '</div></div>' : '') +
       noteHTML(id) +
       '<div style="margin-top:10px"><button class="btn mini" data-act="note" data-id="' + id + '">' + (noteOf(id) ? '编辑笔记' : '添加笔记') + '</button></div>' +
@@ -2531,14 +2602,20 @@ document.addEventListener('click', function (e) {
       if (ek >= 0) EXAM.chs.splice(ek, 1); else EXAM.chs.push(ec);
       render();
       break;
-    case 'ex-count': EXAM.count = +el.dataset.v; render(); break;
+    case 'ex-step':
+      var ek = el.dataset.k === 'multi' ? 'multi' : 'single';
+      var ea = examAvail();
+      EXAM[ek] = Math.max(0, Math.min(EXAM[ek] + (+el.dataset.v), ea[ek]));
+      render();
+      break;
+    case 'ex-shuffle': EXAM.shuffle = !EXAM.shuffle; render(); break;
     case 'ex-min': EXAM.minutes = +el.dataset.v; render(); break;
-    case 'ex-type': EXAM.type = el.dataset.v; render(); break;
     case 'start-exam':
       var eids = examPool();
-      if (!eids.length) { toast('当前筛选下没有题目'); break; }
-      if (eids.length < EXAM.count) toast('可用题目不足，本次抽取 <b>' + eids.length + '</b> 题');
-      startSession({ mode: 'exam', title: '模拟考试', ids: eids, limit: EXAM.minutes * 60, instant: false });
+      if (!eids.length) { toast('请先设置单选题或多选题数量'); break; }
+      var eav = examAvail();
+      if (EXAM.single > eav.single || EXAM.multi > eav.multi) toast('可用题目不足，本次抽取 <b>' + eids.length + '</b> 题');
+      startSession({ mode: 'exam', title: '模拟考试', ids: eids, limit: EXAM.minutes * 60, instant: false, shuffleOpts: EXAM.shuffle });
       break;
     case 'daily-start':
       startSession({ mode: 'daily', title: '每日一练 · ' + today(), ids: dailyIds(), instant: S.instant });
@@ -2626,13 +2703,13 @@ document.addEventListener('click', function (e) {
       if (!rec) break;
       RESULT = {
         mode: 'exam', title: rec.title, ids: rec.ids.slice(), picks: rec.picks,
-        results: {}, right: rec.right, total: rec.total,
+        results: {}, right: rec.right, total: rec.total, omap: rec.omap || null,
         answered: Object.keys(rec.picks || {}).length,
         dur: rec.dur, score: pctStr(rec.right, rec.total), date: rec.date, auto: rec.auto
       };
       rec.ids.forEach(function (qid) {
         var p = ((rec.picks || {})[qid] || []).slice().sort().join('');
-        RESULT.results[qid] = p === Q[qid].a;
+        RESULT.results[qid] = p === omapAns(qid, (rec.omap || {})[qid]);
       });
       go('result');
       break;
@@ -2692,6 +2769,15 @@ document.addEventListener('change', function (e) {
       el.value = '';
     };
     rd.readAsText(f, 'utf-8');
+    return;
+  }
+  if (el.dataset.ex) {
+    var exk = el.dataset.ex === 'multi' ? 'multi' : 'single';
+    var exa = examAvail();
+    var exn = parseInt(el.value, 10);
+    if (isNaN(exn)) exn = 0;
+    EXAM[exk] = Math.max(0, Math.min(exn, exa[exk]));
+    render();
     return;
   }
   var sel = el.dataset.sel;
