@@ -657,6 +657,16 @@ select.input{background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
 .qty-total b{color:var(--red);font-size:15px}
 .qty-warn{margin-left:8px;color:var(--gold);font-size:11.5px}
 .fhint{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:7px}
+.mredo{margin:0 0 12px}
+.mredo .k{font-size:11.5px;color:var(--muted);margin-bottom:7px}
+.mredo .btns{display:flex;gap:8px;flex-wrap:wrap}
+.mredo-btn{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.mredo-btn b{font-size:13.5px;margin-left:3px}
+.mredo-btn:active:not(:disabled){background:var(--card-2)}
+.mredo-btn:disabled{opacity:.42;cursor:default}
+.mredo-btn.weak b{color:var(--red)}
+.mredo-btn.solid b{color:var(--gold)}
+.mredo-btn.mastered b{color:var(--green)}
 .shd{padding:calc(9px + env(safe-area-inset-top)) 14px 9px}
 .shd .cl{width:38px;height:38px;flex:0 0 38px}
 .shd .mid b{font-size:13.5px}
@@ -1302,6 +1312,21 @@ function itemHTML(id, kind, kw) {
       '<button class="btn sm ghost" data-act="' + rm + '" data-id="' + id + '">移除</button>' +
     '</span></div></div>';
 }
+function wrongLevelIds() {
+  var base = { ch: WB.ch, type: WB.type, s: WB.s, mastery: 'all' };
+  var out = { fresh: [], weak: [], solid: [], mastered: [] };
+  filterIds(Object.keys(S.wrong).map(Number), base).forEach(function (id) { out[masteryOf(id)].push(id); });
+  return out;
+}
+function wrongLevelBar() {
+  if (!Object.keys(S.wrong).length) return '';
+  var lv = wrongLevelIds();
+  return '<div class="mredo"><div class="k">按掌握度重做</div><div class="btns">' +
+    ['fresh', 'weak', 'solid', 'mastered'].map(function (k) {
+      return '<button class="mredo-btn ' + k + '" data-act="start-wrong-lv" data-lv="' + k + '"' + (lv[k].length ? '' : ' disabled') + '>' +
+        MASTERY[k].t + ' <b>' + lv[k].length + '</b></button>';
+    }).join('') + '</div></div>';
+}
 function vWrong() {
   var wrongIds = Object.keys(S.wrong).map(Number).sort(function (a, b) { return (S.wrong[b].ts || 0) - (S.wrong[a].ts || 0); });
   var markIds = Object.keys(S.mark).map(Number).sort(function (a, b) { return (S.mark[b] || 0) - (S.mark[a] || 0); });
@@ -1324,6 +1349,7 @@ function vWrong() {
       '<select class="input" data-sel="wb" data-f="type">' +
         '<option value="all">全部题型</option><option value="single"' + (WB.type === 'single' ? ' selected' : '') + '>单选</option><option value="multi"' + (WB.type === 'multi' ? ' selected' : '') + '>多选</option>' +
       '</select></div>' +
+    (WB.tab === 'wrong' ? wrongLevelBar() : '') +
     (all.length ? '<div style="display:flex;gap:8px;margin-bottom:11px"><button class="btn primary sm" style="flex:1" data-act="start-wb">' + icon('play', 13) + '重做当前 ' + ids.length + ' 题</button>' +
       '<button class="btn sm" data-act="clear-wb">清空</button></div>' : '') +
     '<div class="list" id="wbList">' + (ids.length ? ids.map(function (id) { return itemHTML(id, WB.tab, WB.s); }).join('') : empty) + '</div>' +
@@ -2009,6 +2035,12 @@ document.addEventListener('click', function (e) {
       var wids = filterIds(all, WB);
       if (!wids.length) { toast('没有可重做的题目'); break; }
       startSession({ mode: 'practice', title: WB.tab === 'wrong' ? '错题重做' : (WB.tab === 'fav' ? '收藏练习' : '标记题练习'), ids: shuffle(wids), instant: S.instant });
+      break;
+    case 'start-wrong-lv':
+      var wlv = el.dataset.lv;
+      var lvIds = wrongLevelIds()[wlv] || [];
+      if (!lvIds.length) { toast('该掌握度下暂无错题'); break; }
+      startSession({ mode: 'practice', title: '错题重做 · ' + MASTERY[wlv].t, ids: shuffle(lvIds), instant: S.instant });
       break;
     case 'clear-wb':
       var isW = WB.tab === 'wrong', isF = WB.tab === 'fav';

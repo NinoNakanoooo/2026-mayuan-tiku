@@ -336,6 +336,15 @@ kbd{
 .qty-total{font-size:12.5px;color:var(--muted);margin-top:2px}
 .qty-total b{color:var(--red);font-size:14px}
 .qty-warn{margin-left:10px;color:var(--gold)}
+.mredo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.mredo .k{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.mredo-btn{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--ink-2);cursor:pointer;transition:.14s}
+.mredo-btn b{font-size:13px;margin-left:2px}
+.mredo-btn:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.mredo-btn:disabled{opacity:.42;cursor:default}
+.mredo-btn.weak b{color:var(--red)}
+.mredo-btn.solid b{color:var(--gold)}
+.mredo-btn.mastered b{color:var(--green)}
 .chips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
 .chip-pick{
   display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;
@@ -2117,6 +2126,21 @@ function wrongSorted(ids) {
   else ids.sort(function (a, b) { return (S.wrong[b].ts || 0) - (S.wrong[a].ts || 0); });
   return ids;
 }
+function wrongLevelIds() {
+  var base = { ch: WB.ch, type: WB.type, s: WB.s, mastery: 'all' };
+  var out = { fresh: [], weak: [], solid: [], mastered: [] };
+  filterIds(Object.keys(S.wrong).map(Number), base).forEach(function (id) { out[masteryOf(id)].push(id); });
+  return out;
+}
+function wrongLevelBar() {
+  if (!Object.keys(S.wrong).length) return '';
+  var lv = wrongLevelIds();
+  return '<div class="mredo"><span class="k">' + icon('target', 13) + '按掌握度重做</span>' +
+    ['fresh', 'weak', 'solid', 'mastered'].map(function (k) {
+      return '<button class="mredo-btn ' + k + '" data-act="start-wrong-lv" data-lv="' + k + '"' + (lv[k].length ? '' : ' disabled') + '>' +
+        MASTERY[k].t + ' <b>' + lv[k].length + '</b></button>';
+    }).join('') + '</div>';
+}
 function vWrong() {
   var wrongIds = wrongSorted(Object.keys(S.wrong).map(Number));
   var markIds = Object.keys(S.mark).map(Number).sort(function (a, b) { return (S.mark[b] || 0) - (S.mark[a] || 0); });
@@ -2129,6 +2153,7 @@ function vWrong() {
       '<button class="tab ' + (WB.tab === 'mark' ? 'on' : '') + '" data-act="wb-tab" data-v="mark">标记题 ' + markIds.length + '</button>' +
     '</div>' +
     filterBar('wb', WB) +
+    (WB.tab === 'wrong' ? wrongLevelBar() : '') +
     '<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">共 <b id="wbCount">' + ids.length + '</b> 题</span><span class="spacer"></span>' +
       (WB.tab === 'wrong' ? '<select class="input" data-sel="wb" data-f="sort" style="height:32px;font-size:12px;width:auto">' +
         '<option value="recent"' + (WB.sort === 'recent' ? ' selected' : '') + '>最近收录</option>' +
@@ -2649,6 +2674,12 @@ document.addEventListener('click', function (e) {
       var wids = filterIds(Object.keys(S.wrong).map(Number), WB);
       if (!wids.length) { toast('没有可重做的错题'); break; }
       startSession({ mode: 'practice', title: '错题重做', ids: shuffle(wids), instant: S.instant });
+      break;
+    case 'start-wrong-lv':
+      var wlv = el.dataset.lv;
+      var lvIds = wrongLevelIds()[wlv] || [];
+      if (!lvIds.length) { toast('该掌握度下暂无错题'); break; }
+      startSession({ mode: 'practice', title: '错题重做 · ' + MASTERY[wlv].t, ids: shuffle(lvIds), instant: S.instant });
       break;
     case 'start-fav':
       var fids = filterIds(Object.keys(S.fav).map(Number), FA);
