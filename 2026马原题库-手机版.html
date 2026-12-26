@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#9e2b25">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -565,6 +565,144 @@ html[data-theme="dark"] .tabbar{background:rgba(30,26,22,.94)}
 }
 .tab .cnt[hidden]{display:none}
 body.sess .tabbar,body.notab .tabbar{display:none}
+
+/* ================= 移动端舒适度：字号与触控尺寸 ================= */
+body{font-size:16px;line-height:1.65}
+.hd{padding:calc(11px + env(safe-area-inset-top)) 0 11px}
+.hd h1{font-size:20px}
+.hd .sub{font-size:11.5px}
+.hd-btn{width:40px;height:40px;flex:0 0 40px}
+.brand b{font-size:17px}
+.brand span{font-size:10.5px}
+.btn{height:46px;font-size:15px}
+.btn.sm{height:36px;font-size:13px;padding:0 13px}
+.btn.block{height:48px;font-size:15px}
+.chip{height:24px;font-size:11px;padding:0 9px}
+.sec h3{font-size:16.5px}
+.sec .more{font-size:12.5px}
+.empty b{font-size:16px}
+.empty p{font-size:12.5px}
+.note-box{font-size:12.5px;padding:10px 12px}
+.note-box b{font-size:11px}
+.note-line{font-size:12.5px;padding:7px 10px}
+.note-input{font-size:15px;min-height:140px}
+.goalcard .gtop{font-size:13px}
+.revbtn .t b{font-size:13.5px}
+.revbtn .t span{font-size:11.5px}
+.revbtn .i{width:36px;height:36px;flex:0 0 36px}
+.hero{padding:24px 20px}
+.hero h2{font-size:22px}
+.hero .sub{font-size:12px}
+.hero .eyebrow{font-size:10px}
+.hero .btn{height:44px;font-size:13.5px}
+.mstat b{font-size:22px}
+.mstat span{font-size:11px}
+.task .tt b{font-size:14.5px}
+.task .tt span{font-size:11.5px}
+.continue b{font-size:13.5px}
+.continue span{font-size:11px}
+.chrow .t b{font-size:14.5px}
+.chrow .t span{font-size:11px}
+.chrow .p{font-size:11.5px}
+.qcard b{font-size:14px}
+.qcard span{font-size:11px}
+.pch .t b{font-size:14px}
+.pch .t span{font-size:11px}
+.field>label{font-size:12px}
+.chipbtn{font-size:13.5px;padding:9px 14px}
+.input{height:46px;font-size:15px}
+select.input{background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
+.filters select{height:42px;font-size:13px}
+.searchrow .input{padding-left:38px}
+.tabs button{font-size:13px;padding:9px 4px}
+.info-card b{font-size:13px}
+.info-card span{font-size:11.5px}
+.startbar .hint b{font-size:13.5px}
+.startbar .hint span{font-size:10.5px}
+.list{gap:10px}
+.item{padding:14px 15px;border-radius:15px}
+.item .st{font-size:14.5px;line-height:1.7;margin-bottom:9px}
+.item .foot{gap:7px}
+.item .foot .btn.sm{padding:0 10px}
+.item .acts{gap:5px}
+.item .acts .btn.ghost{padding:0 7px}
+.item .ans{font-size:11.5px}
+.item .ans b{font-size:13px}
+.opts-view{gap:4px;margin-bottom:10px}
+.opts-view>div{font-size:13.5px;line-height:1.65;padding:5px 9px}
+.ans-wrap{margin-top:8px;padding-top:9px}
+.mecard b{font-size:18px}
+.mecard span{font-size:11.5px}
+.tile span{font-size:11px}
+.tile b{font-size:21px}
+.mrow{padding:16px}
+.mrow .mt b{font-size:14.5px}
+.mrow .mt span{font-size:11.5px}
+.mrow .mi{width:34px;height:34px;flex:0 0 34px}
+.seg button{font-size:12.5px;padding:8px 13px}
+.switch{width:48px;height:28px;flex:0 0 48px}
+.switch::after{width:22px;height:22px}
+.switch.on::after{left:23px}
+.warn{font-size:12.5px}
+.shd{padding:calc(9px + env(safe-area-inset-top)) 14px 9px}
+.shd .cl{width:38px;height:38px;flex:0 0 38px}
+.shd .mid b{font-size:13.5px}
+.shd .mid span{font-size:10.5px}
+.shd .timer{font-size:12.5px;padding:6px 9px}
+.shd .sub-btn{height:34px;padding:0 11px;font-size:11.5px}
+.qwrap{padding:14px 16px 8px}
+.qmeta{margin-bottom:14px;gap:7px}
+.qmeta .mini{width:38px;height:38px;border-radius:10px}
+.stem{margin-bottom:18px;line-height:1.85}
+.opt{padding:15px;border-radius:14px;font-size:16px;line-height:1.7;margin-bottom:10px;gap:12px}
+.opt .b{width:28px;height:28px;flex:0 0 28px;font-size:13px;border-radius:9px}
+.fb{font-size:13px;padding:12px 14px;line-height:1.7}
+.exp{margin-top:12px;padding:12px 14px;border-radius:11px}
+.exp .et{font-size:11.5px}
+.exp .ec{font-size:13.5px;line-height:1.85}
+.qfoot .btn{height:50px;font-size:15px}
+.hintline{font-size:11px;padding:4px 0 12px}
+.sheet{padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet-hd b{font-size:17px}
+.sheet-hd button{width:36px;height:36px}
+.as-prog{font-size:11.5px}
+.as-btn{font-size:13.5px;border-radius:10px}
+.as-legend{font-size:11px}
+.as-actions{margin-top:18px}
+.as-actions .btn{height:46px}
+.rhero{padding:26px 20px 22px}
+.rhero h2{font-size:19px}
+.rhero .d{font-size:11.5px}
+.rmets span{font-size:10px}
+.rmets b{font-size:16px}
+.ractions .btn{height:44px;font-size:13px}
+.res-list{gap:10px}
+.ritem summary{padding:14px}
+.ritem .no{font-size:11.5px}
+.ritem .tx{font-size:14px;line-height:1.6}
+.ritem .body{padding:12px 14px 15px 40px}
+.ropt{font-size:13.5px;line-height:1.65;padding:6px 9px;margin-bottom:5px}
+.rans{font-size:12px}
+.tag-ok,.tag-no{font-size:10.5px;padding:3px 7px}
+.brow{grid-template-columns:84px 1fr 60px;font-size:12px}
+.brow .v{font-size:11px}
+.trend .lb,.trend .n{font-size:10px}
+.dleg{font-size:12px}
+.tbl{font-size:12.5px}
+.tbl th{font-size:10.5px}
+.tbl td{padding:10px 6px}
+.exam-row{padding:14px 15px;border-radius:15px}
+.exam-row .e b{font-size:13.5px}
+.exam-row .e span{font-size:11px}
+.modal{width:min(380px,90vw);padding:22px}
+.modal h3{font-size:17px}
+.modal .mb{font-size:13px}
+.modal .ma{margin-top:20px}
+.modal .ma .btn{height:44px;font-size:14px}
+.toast{font-size:12.5px;padding:10px 18px}
+.tab{font-size:10.5px;padding:4px 0 3px}
+.tab .ic{width:46px;height:28px;border-radius:14px}
+.tab .cnt{top:2px;min-width:16px;height:16px;font-size:9.5px}
 </style>
 </head>
 <body>
@@ -1104,7 +1242,7 @@ function itemHTML(id, kind, kw) {
     noteLine(id) +
     '<div class="opts-view">' + opts + '</div>' +
     '<div class="ans-wrap' + (REVEAL[id] ? ' open' : '') + '">' +
-      '<div style="font-size:11px;color:var(--muted)">正确答案：<b style="color:var(--green)">' + q.a + '</b></div>' +
+      '<div style="font-size:12.5px;color:var(--muted)">正确答案：<b style="color:var(--green)">' + q.a + '</b></div>' +
       (q.e ? '<div class="exp" style="margin-top:8px"><div class="et">解析</div><div class="ec">' + esc(q.e) + '</div></div>' : '') +
     '</div>' +
     '<div class="foot"><button class="btn sm" data-act="reveal" data-id="' + id + '">' + (REVEAL[id] ? '隐藏答案' : '看答案') + '</button><span class="acts">' +
@@ -1291,7 +1429,7 @@ function browseList() {
         return '<div class="' + (q.a.indexOf(L) >= 0 ? 'c' : '') + '">' + L + '. ' + hl(t, BR.s) + '</div>';
       }).join('') + '</div>' +
       '<div class="ans-wrap' + (REVEAL_BR[id] ? ' open' : '') + '">' +
-        '<div style="font-size:11px;color:var(--muted)">正确答案：<b style="color:var(--green)">' + q.a + '</b></div>' +
+        '<div style="font-size:12.5px;color:var(--muted)">正确答案：<b style="color:var(--green)">' + q.a + '</b></div>' +
         (q.e ? '<div class="exp" style="margin-top:8px"><div class="et">解析</div><div class="ec">' + esc(q.e) + '</div></div>' : '') +
       '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="reveal" data-id="' + id + '">' + (REVEAL_BR[id] ? '隐藏答案' : '看答案') + '</button>' +
@@ -1691,7 +1829,7 @@ document.addEventListener('click', function (e) {
     case 'theme': toggleTheme(); break;
     case 'toggle-theme': toggleTheme(); render(); break;
     case 'theme-set': S.theme = el.dataset.v; save(); applyTheme(); render(); break;
-    case 'font': S.qfs = Math.min(20, Math.max(14, S.qfs + (+el.dataset.v))); save(); applyFont(); render(); break;
+    case 'font': S.qfs = Math.min(22, Math.max(14, S.qfs + (+el.dataset.v))); save(); applyFont(); render(); break;
     case 'toggle':
       S[el.dataset.k] = !S[el.dataset.k]; save();
       el.classList.toggle('on', S[el.dataset.k]);
